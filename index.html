@@ -448,8 +448,8 @@
 
     function initMap() {
       map = L.map('map', { zoomControl: true, scrollWheelZoom: false }).setView([34.339, 134.053], 13);
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap &copy; CARTO',
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors',
         maxZoom: 19
       }).addTo(map);
     }
@@ -495,7 +495,6 @@
 
       document.getElementById('map-label').innerText = `${scheduleData[currentDay].label}${currentDay === 1 ? ' (' + day2Variant + '안)' : ''} 동선 지도`;
       fitCurrentBounds();
-      if (markers[currentStep]) markers[currentStep].openPopup();
     }
 
     function renderMapPinsActiveState() {
