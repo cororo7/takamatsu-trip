@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>2027 다카마쓰 3박 4일 가족여행 보드 (1/29~2/1)</title>
+  <meta property="og:title" content="🍊 다카마쓰 3박 4일 가족여행 지도 & 타임라인">
+  <meta property="og:description" content="2027.01.29(금)~02.01(월) | 성인2·초5·초2 | fav TAKAMATSU | 일차별 지도·리무진·페리·엔젤로드 간조 총정리">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    body { font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif; background-color: #f4f7f6; -webkit-tap-highlight-color: transparent; }
+    .tab-active { background-color: #0f172a; color: #ffffff; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22); }
+    .step-active { border-color: #0d9488 !important; background-color: #f0fdfa !important; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(13, 148, 136, 0.12); }
+    .info-tab-active { background-color: #0d9488; color: #ffffff; }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .num-pin {
+      width: 30px; height: 30px; border-radius: 9999px;
+      display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 800; font-size: 13px;
+      border: 2.5px solid #fff;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.28);
+      transition: transform 0.15s ease;
+    }
+    .num-pin.active {
+      transform: scale(1.28);
+      box-shadow: 0 0 0 4px rgba(13, 148, 136, 0.35), 0 4px 14px rgba(0,0,0,0.35);
+    }
+    .leaflet-popup-content-wrapper { border-radius: 14px; font-family: 'Pretendard', sans-serif; }
+    .leaflet-popup-content { margin: 10px 12px; font-size: 12px; line-height: 1.45; }
+    .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .check-done span.label { text-decoration: line-through; color: #94a3b8; }
+  </style>
+</head>
+<body class="text-slate-800 pb-14">
+
+  <!-- 상단 헤더 -->
+  <header class="bg-gradient-to-br from-teal-600 via-emerald-600 to-cyan-700 text-white pt-7 pb-7 px-5 shadow-md rounded-b-3xl">
+    <div class="max-w-lg mx-auto">
+      <div class="flex items-center justify-between mb-2">
+        <span class="bg-white/20 backdrop-blur-sm text-[11px] font-bold px-3 py-1 rounded-full">👨‍👩‍👧‍👦 성인2 · 초5 · 초2</span>
+        <span class="text-[11px] font-semibold bg-black/20 px-2.5 py-1 rounded-full">2027.01.29(금) - 02.01(월)</span>
+      </div>
+      <h1 class="text-2xl font-extrabold tracking-tight mt-1">🍊 다카마쓰 3박 4일 가족 보드</h1>
+      <p class="text-xs text-teal-50 mt-1.5 leading-relaxed">
+        ✈️ 에어서울 <strong>1/29 10:30 도착 · 2/1 11:40 출발</strong><br>
+        🏨 거점: <strong>fav TAKAMATSU</strong> (고토덴 가와라마치역 도보 5분)
+      </p>
+    </div>
+  </header>
+
+  <main class="max-w-lg mx-auto px-3.5 -mt-4">
+    <!-- 일차 선택 탭 -->
+    <div class="bg-white p-1.5 rounded-2xl shadow-sm border border-slate-100 grid grid-cols-4 gap-1 mb-4">
+      <button onclick="selectDay(0)" id="tab-0" class="py-2 px-1 rounded-xl text-[11px] font-bold transition-all tab-active">
+        DAY 1<br><span class="text-[10px] font-normal opacity-85">금·시내</span>
+      </button>
+      <button onclick="selectDay(1)" id="tab-1" class="py-2 px-1 rounded-xl text-[11px] font-bold transition-all text-slate-600 hover:bg-slate-100">
+        DAY 2<br><span class="text-[10px] font-normal opacity-85">토·근교</span>
+      </button>
+      <button onclick="selectDay(2)" id="tab-2" class="py-2 px-1 rounded-xl text-[11px] font-bold transition-all text-slate-600 hover:bg-slate-100">
+        DAY 3 ⭐<br><span class="text-[10px] font-normal opacity-85">일·쇼도시마</span>
+      </button>
+      <button onclick="selectDay(3)" id="tab-3" class="py-2 px-1 rounded-xl text-[11px] font-bold transition-all text-slate-600 hover:bg-slate-100">
+        DAY 4<br><span class="text-[10px] font-normal opacity-85">월·귀국</span>
+      </button>
+    </div>
+
+    <!-- DAY 2 전용 A/B 코스 토글 -->
+    <div id="day2-toggle" class="hidden mb-3 bg-white p-1.5 rounded-2xl shadow-sm border border-teal-100 flex gap-1.5">
+      <button onclick="selectDay2Variant('A')" id="var-A" class="flex-1 py-2 px-2 rounded-xl text-[11px] font-bold transition-all bg-teal-600 text-white">
+        A안 · 고토히라궁 (785단)
+      </button>
+      <button onclick="selectDay2Variant('B')" id="var-B" class="flex-1 py-2 px-2 rounded-xl text-[11px] font-bold transition-all text-slate-600 hover:bg-slate-100">
+        B안 · 다마모공원 &amp; 시코쿠무라
+      </button>
+    </div>
+
+    <!-- 트리플 스타일 인터랙티브 지도 -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mb-4">
+      <div class="flex items-center justify-between px-3.5 py-2.5 border-b border-slate-100">
+        <div class="flex items-center gap-1.5">
+          <span class="text-sm">🗺️</span>
+          <span id="map-label" class="text-xs font-extrabold text-slate-700">동선 지도</span>
+        </div>
+        <button onclick="fitCurrentBounds()" class="text-[11px] font-semibold text-teal-700 bg-teal-50 hover:bg-teal-100 px-2.5 py-1 rounded-lg transition">
+          전체 동선 보기
+        </button>
+      </div>
+      <div id="map" class="w-full h-64 sm:h-72 z-0"></div>
+    </div>
+
+    <!-- 선택된 스팟 상세 카드 -->
+    <div id="detail-card" class="bg-white rounded-2xl p-4 shadow-md border-2 border-teal-100 mb-4 fade-in"></div>
+
+    <!-- 타임라인 리스트 -->
+    <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 mb-5">
+      <div class="flex items-center justify-between mb-3 px-0.5">
+        <h2 id="day-title" class="text-[13px] font-extrabold text-slate-800">일정 타임라인</h2>
+        <span class="text-[10px] text-teal-600 font-semibold">핀·항목 연동 👇</span>
+      </div>
+      <div id="timeline-list" class="space-y-2"></div>
+    </div>
+
+    <!-- 주의 배너 (신야시마 수족관 휴관) -->
+    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-5">
+      <div class="flex items-start gap-2">
+        <span class="text-base mt-0.5">⚠️</span>
+        <div class="text-xs text-amber-900 leading-relaxed">
+          <p class="font-extrabold mb-0.5">방문 전 꼭 확인하세요 (2026-12-31 조회 기준)</p>
+          <p>• <strong>신야시마 수족관</strong>: 리뉴얼 공사로 <strong>2027년 봄까지 휴관</strong> 중이에요 (임시 시장수족관도 2026년 9월 폐관).</p>
+          <p>• <strong>다마모 공원(다카마쓰성 터) 성주 배</strong>: 동절기(12~2월) 운휴. 해자 <strong>도미 먹이주기(100엔)</strong>는 이용 가능해요.</p>
+          <p>• <strong>쇼도시마 고속선</strong>: 2026년 5월 감편(하루 8편) 중이며 막차는 <strong>17:50</strong>. 저녁까지 있으면 일반 페리(막차 <strong>20:10</strong>) 이용!</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- 상세 정보 탭 (교통·간조·렌트·우동·체크리스트) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden mb-5">
+      <div class="grid grid-cols-5 border-b border-slate-100 bg-slate-50 p-1 gap-1">
+        <button onclick="selectInfoTab('check')" id="itab-check" class="py-2 rounded-xl text-[10px] font-bold info-tab-active">✅ 체크</button>
+        <button onclick="selectInfoTab('bus')" id="itab-bus" class="py-2 rounded-xl text-[10px] font-bold text-slate-600">🚌 교통</button>
+        <button onclick="selectInfoTab('tide')" id="itab-tide" class="py-2 rounded-xl text-[10px] font-bold text-slate-600">🌊 간조</button>
+        <button onclick="selectInfoTab('car')" id="itab-car" class="py-2 rounded-xl text-[10px] font-bold text-slate-600">🚗 렌트</button>
+        <button onclick="selectInfoTab('udon')" id="itab-udon" class="py-2 rounded-xl text-[10px] font-bold text-slate-600">🍜 우동</button>
+      </div>
+      <div id="info-content" class="p-4 text-xs text-slate-700 leading-relaxed"></div>
+    </section>
+
+    <footer class="text-center text-[10px] text-slate-400 px-3 leading-relaxed">
+      공개 페이지라 예약번호·성명·연락처·차량번호 같은 개인정보는 제외하고 일정과 지도만 담았어요.<br>
+      운영시간·시간표·간조표는 2026-12-31 공식 자료 기준이며, 출발 전 변동 여부를 한 번 더 확인해 주세요.
+    </footer>
+  </main>
+
+  <script>
+    const scheduleData = [
+      {
+        label: "DAY 1 (1/29 금)",
+        title: "DAY 1 (1/29 금) · 도착 & 시내·포켓몬센터",
+        color: "#0d9488",
+        nodes: [
+          {
+            time: "10:30 - 11:30",
+            icon: "✈️",
+            place: "다카마쓰 공항 도착 & 입국",
+            area: "다카마쓰 공항 2번 승강장",
+            tag: "에어서울 직항",
+            coord: [34.214895, 134.014718],
+            transport: "08:45 인천 T2 출발 → 10:30 다카마쓰 도착 (1시간 45분)",
+            memo: "국제선 도착 후 약 1시간 뒤 출발하는 공항 리무진버스(11:30)에 맞춰 이동해요. 승차권은 도착 로비 자동권매기 또는 교통 IC카드(Suica/ICOCA) 터치로 결제 가능!",
+            mapUrl: "https://maps.google.com/?cid=14859179371882281863&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            linkUrl: "https://www.kotoden.co.jp/publichtm/bus/limousine/index-en.html",
+            linkLabel: "리무진 공식 시간표"
+          },
+          {
+            time: "12:02 - 12:25",
+            icon: "🏨",
+            place: "fav TAKAMATSU (짐 보관)",
+            area: "고토덴 가와라마치역 도보 5분",
+            tag: "숙소 거점",
+            coord: [34.339395, 134.056024],
+            transport: "공항 11:30 리무진 → 가와라마치 5번 정류장 12:02 (성인 1,000·어린이 500엔, 4인 3,000엔)",
+            memo: "체크인은 15:00부터지만 캐리어는 프런트에 먼저 맡기고 가볍게 출발해요. (〒760-0062 香川県高松市塩上町2-4-20 / 1/25까지 무료 취소)",
+            mapUrl: "https://maps.google.com/?cid=13094491402909685698&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            linkUrl: "https://reserva.be/favtakamatsu",
+            linkLabel: "주차 사전 예약(차량 시)"
+          },
+          {
+            time: "12:30 - 13:20",
+            icon: "🍜",
+            place: "점심: 우에하라야 본점 (대안: 사누키멘교)",
+            area: "리쓰린공원 바로 앞 (대안: 효고마치)",
+            tag: "사누키 우동",
+            coord: [34.327118, 134.045384],
+            transport: "가와라마치역 → 리쓰린코엔역(고토덴 1정거장 3분) or 숙소에서 택시 8분",
+            memo: "동선 최단은 멸치 육수 가케우동이 유명한 우에하라야 본점(금 09:30~14:30, 일 휴무). 아이들이 야돈을 좋아한다면 사누키멘교 효고마치 본점(10:30~20:30, 현금 전용, +250엔 야돈 유부 토핑!)도 좋아요.",
+            mapUrl: "https://maps.google.com/?cid=5979302478397833001&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            altMapUrl: "https://maps.google.com/?cid=5755406953133635672&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            altMapLabel: "사누키멘교 지도"
+          },
+          {
+            time: "13:30 - 15:30",
+            icon: "🚣",
+            place: "리쓰린공원 & 남호 와후네(나룻배)",
+            area: "리쓰린초 (금 07:00~17:00)",
+            tag: "14:00~14:15 추천",
+            coord: [34.329904, 134.04577],
+            transport: "우에하라야 본점에서 도보 바로 연결",
+            memo: "12/31 조회 기준 1/29(금) 오후 회차(13:30·13:45·14:00·14:15·15:00·15:30·16:00) 모두 잔여 6석 여유! 정원 6명(초등 2명=성인 1명분)이라 가족 4명이 한 배에 함께 타요. 입장 성인 500·초중생 170엔 + 배 성인 850·소인 420엔 (4인 합계 3,880엔). ※ 승선 30분 전까지 매표소 결제·발권 필수!",
+            mapUrl: "https://maps.google.com/?cid=13312497043416826132&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            linkUrl: "https://www.cast.ne.jp/ritsurin/day.php?d=2027%2F01%2F29",
+            linkLabel: "1/29 와후네 예약·잔여석"
+          },
+          {
+            time: "15:50 - 17:00",
+            icon: "🩷",
+            place: "포켓몬센터 카가와",
+            area: "마루가메마치 그린 동관 1F",
+            tag: "야돈 성지 · 10~20시",
+            coord: [34.342282, 134.050061],
+            transport: "가와라마치역 도보 7분 (숙소에서 도보 12분 · 0.8km)",
+            memo: "가가와 마스코트 야돈과 세토대교 포토존, 우동·올리브 한정 굿즈가 가득해요! 비 예보가 있는 날엔 한정 야돈 스티커도 증정. 평일엔 비교적 자유 입장이지만 금요일 신상품 발매일엔 오전보다 오후(15~16시 이후)가 한결 쾌적해요.",
+            mapUrl: "https://maps.google.com/?cid=6087990111213300553&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            linkUrl: "https://shop.pokemon.co.jp/ja/shop/pokemoncenter-kagawa/",
+            linkLabel: "공식 매장 안내"
+          },
+          {
+            time: "17:00 - 18:30",
+            icon: "🍗",
+            place: "저녁: 호네츠키도리 잇카쿠 타카마츠점",
+            area: "가지야마치 (포켓몬센터 도보 3분)",
+            tag: "오픈런 17:00 예약 가능",
+            coord: [34.343068, 134.048621],
+            transport: "포켓몬센터 카가와에서 도보 3분 (0.2km)",
+            memo: "다카마쓰 명물 뼈있는 닭다리 구이 원조! 평일 17:00~23:00(화 휴무, 카드·IC카드 가능). 17:00 오픈 시간만 전화 예약 가능하고 그 외엔 대기(주말엔 60~90분). 아이들은 질긴 오야도리 대신 부드러운 영계(히나도리)로 시키고 “바라시데(ばらしで)”라고 말하면 잘라줘요!",
+            mapUrl: "https://maps.google.com/?cid=9593094264412469003&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            linkUrl: "https://ikkaku.co.jp/takamatsu/info.html",
+            linkLabel: "잇카쿠 공식 정보"
+          }
+        ]
+      },
+      {
+        label: "DAY 2 (1/30 토)",
+        title: "DAY 2 (1/30 토) · 근교 A/B 선택 코스",
+        color: "#ea580c",
+        variants: {
+          A: {
+            title: "DAY 2 A안 (1/30 토) · 고토히라궁 785단 도전",
+            color: "#ea580c",
+            nodes: [
+              {
+                time: "09:34 - 10:32",
+                icon: "🚃",
+                place: "고토덴 가와라마치역 출발",
+                area: "고토히라선 직통 (환승 0회)",
+                tag: "58분 · 성인 780엔",
+                coord: [34.338961, 134.052558],
+                transport: "09:34 / 10:04 / 10:34 매시 30분 간격 직통 운행 (IC카드 가능)",
+                memo: "숙소에서 걸어서 5분! 고토히라선 직통을 타면 환승 없이 고토덴고토히라역까지 58분 만에 닿아요. (Yahoo 乗換案内 2027년 1월 기준)",
+                mapUrl: "https://maps.google.com/?cid=6142489559614069120&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+              },
+              {
+                time: "10:32 - 14:30",
+                icon: "⛩️",
+                place: "고토히라궁 (곤피라상) & 참배길",
+                area: "고토히라초 (본궁 돌계단 785단)",
+                tag: "전통 거리 · 간식",
+                coord: [34.183998, 133.809537],
+                transport: "고토덴고토히라역에서 참배길 입구까지 도보 이동",
+                memo: "초5·초2 아이들과 함께 785단 완주에 도전하기 좋은 코스! 올라가는 길에 오이리 아이스크림과 로컬 우동을 곁들이면 지루하지 않아요. ※ 나카노 우동학교(고토히라교/다카마쓰교)를 체험하고 싶다면 이 날 오전에 넣을 수 있어요.",
+                mapUrl: "https://maps.google.com/?cid=10225130272880865449&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+              },
+              {
+                time: "15:00 - 16:00",
+                icon: "🚉",
+                place: "고토덴고토히라역 복귀 → 시내 자유",
+                area: "고토히라 → 가와라마치역",
+                tag: "직통 58분",
+                coord: [34.190931, 133.819224],
+                transport: "고토덴 고토히라선 복귀 후 마루가메마치·효고마치 아케이드 산책",
+                memo: "돌아와서 쉬다가 저녁엔 회전초밥이나 상점가 우동(우동보 본점 토 17:00~19:30, 사누키멘교 20:30 마감 등)으로 마무리하면 좋아요.",
+                mapUrl: "https://maps.google.com/?cid=8215874328857371267&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+              }
+            ]
+          },
+          B: {
+            title: "DAY 2 B안 (1/30 토) · 다마모공원 & 시코쿠무라·야시마",
+            color: "#d97706",
+            nodes: [
+              {
+                time: "09:30 - 11:00",
+                icon: "🐟",
+                place: "다카마쓰성 터 (다마모 공원) 도미 먹이주기",
+                area: "다카마쓰칫코역 바로 앞",
+                tag: "도미 먹이 100엔",
+                coord: [34.350316, 134.051619],
+                transport: "가와라마치역 → 다카마쓰칫코역 (고토덴 2정거장)",
+                memo: "바닷물을 끌어들인 해자에 참돔이 헤엄쳐요! 입장료 성인 300엔(18세 미만 무료), 뽑기 포함 도미 먹이주기 100엔. 1월 서문 07:00~17:00, 동문 08:30~17:00. ※ 성주 배 체험은 12~2월 동절기 운휴, 2027년 1~6월 북문·수테고몬 공사 폐쇄 구간 있음.",
+                mapUrl: "https://maps.google.com/?cid=2177612574103133750&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+              },
+              {
+                time: "12:00 - 14:30",
+                icon: "🏡",
+                place: "시코쿠무라 & 야시마 가마아게 우동",
+                area: "야시마 (전통 민가 야외 박물관)",
+                tag: "와라야 우동 인기",
+                coord: [34.344129, 134.108402],
+                transport: "숙소에서 차 약 12분(5.5km) 또는 고토덴 시도선 야시마역 이동",
+                memo: "시코쿠 각지의 옛 민가와 구름다리를 옮겨 놓은 야외 박물관이에요. 바로 옆 초가집 우동집 ‘와라야’(연중무휴 09:30~17:30, 주문 17:00 마감)에서 가마아게 우동으로 점심 딱!",
+                mapUrl: "https://maps.google.com/?cid=9302709210427298043&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+              },
+              {
+                time: "15:00 - 16:30",
+                icon: "🌄",
+                place: "야시마 산정 (시시노레이간 전망대)",
+                area: "세토내해 파노라마 · 기와 던지기",
+                tag: "수족관 휴관 주의!",
+                coord: [34.358442, 134.098547],
+                transport: "JR 야시마역 셔틀버스 또는 택시/차량 이동",
+                memo: "세토내해 전망을 보며 액운을 쫓는 기와 던지기(가와라케나게) 체험이 재밌어요. ⚠️ 신야시마 수족관은 2027년 봄까지 리뉴얼 휴관 중이니 패스하고 시내 상점가 쇼핑으로 내려오세요!",
+                mapUrl: "https://maps.google.com/?cid=4535276879208410986&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+              }
+            ]
+          }
+        }
+      },
+      {
+        label: "DAY 3 (1/31 일)",
+        title: "DAY 3 (1/31 일) · 쇼도시마 당일치기 (키키 섬)",
+        color: "#2563eb",
+        nodes: [
+          {
+            time: "08:02 or 09:00",
+            icon: "⛴️",
+            place: "다카마쓰항 페리 출발",
+            area: "다카마쓰항 → 도노쇼항 (60분)",
+            tag: "왕복 성인 1,330·초등 670엔",
+            coord: [34.35415, 134.048714],
+            transport: "fav TAKAMATSU에서 택시/차 약 15분 또는 고토덴 다카마쓰칫코역 하차 후 도보",
+            memo: "사람만 탈 땐 당일 현장 선착순 발권(4인 왕복 4,000엔, 유류할증료 별도 확인). ※ 08:02→09:02 또는 09:00→10:00 추천! 고속선은 35분이지만 2배 가격(성인 왕복 2,660엔)이고 감편 중이에요.",
+            mapUrl: "https://maps.google.com/?cid=7624962309433303979&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            linkUrl: "https://shikoku-guide.com/ko/information/takamatsutonosho/",
+            linkLabel: "페리 공식 시간표"
+          },
+          {
+            time: "09:02 / 10:00",
+            icon: "🚗",
+            place: "도노쇼항 도착 & 당일 경차 렌트 픽업",
+            area: "쇼도시마 도노쇼항",
+            tag: "섬 안 렌트 추천!",
+            coord: [34.489228, 134.171763],
+            transport: "페리 하선 직후 항구 인근 렌터카 수령 (국제운전면허증 필수!)",
+            memo: "본토에서 차를 배에 싣고 오면 왕복 9,560엔~(동승자 별도)이 들지만, 사람만 건너와 도노쇼항에서 경차 하루 빌리면 선적 대기·주차 부담 없이 훨씬 경제적이에요!",
+            mapUrl: "https://maps.google.com/?cid=5812149016107928586&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+          },
+          {
+            time: "10:25 - 12:15",
+            icon: "🧹",
+            place: "쇼도시마 올리브공원 (마법 빗자루)",
+            area: "니시무라 (08:30~17:00 · 연중무휴)",
+            tag: "마녀배달부 키키",
+            coord: [34.472841, 134.273637],
+            transport: "도노쇼항에서 차 약 22분 (11.4km)",
+            memo: "올리브 기념관에서 무료로 ‘마법 빗자루’를 빌려 하얀 그리스 풍차 앞에서 점프샷을 찍어요! 오전에 갈수록 대기가 적어요. 공원 내 카페·잡화점 ‘코리코’ 구경도 인기.",
+            mapUrl: "https://maps.google.com/?cid=11807075643993476202&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            linkUrl: "https://www.olive-pk.jp/broom/index.html",
+            linkLabel: "올리브공원 빗자루 안내"
+          },
+          {
+            time: "13:00 - 14:30",
+            icon: "🍦",
+            place: "마루킨 간장 기념관 (체험 & 소프트크림)",
+            area: "노마 (09:00~16:00 · 1/31 정상 영업)",
+            tag: "14:00 모로미 짜기 무료",
+            coord: [34.466941, 134.319325],
+            transport: "올리브공원에서 차 약 11분 (5.9km)",
+            memo: "1/31(일)은 2027년 1월 휴관일(1/1·1/12·1/22 오후)에 안 걸려 정상 운영! 매일 10:00·14:00 예약 불필요 ‘모로미(간장 원액) 짜기 체험’과 캐러멜 맛 간장 소프트크림이 초등 아이들에게 최고예요!",
+            mapUrl: "https://maps.google.com/?cid=10264893426656503739&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            linkUrl: "https://marukin.moritakk.com/kinenkan/",
+            linkLabel: "마루킨 공식 안내"
+          },
+          {
+            time: "14:30 - 15:00",
+            icon: "🚡",
+            place: "(선택) 간카케이 로프웨이 전망대",
+            area: "동절기 막차 16:30 주의",
+            tag: "체력·시간 여유 시",
+            coord: [34.508565, 134.29639],
+            transport: "차로 정상 또는 고운테이역 무료 주차장 이동",
+            memo: "시간과 체력이 남으면 들러보세요! 12/21~3/20 동절기 막차는 16:30, 요금은 성인 왕복 2,160엔·초등 1,080엔(편도 약 5분, 강풍 운휴 여부 당일 확인). 빡빡하면 바로 엔젤로드로 이동해도 충분해요.",
+            mapUrl: "https://maps.google.com/?cid=2873618705592762546&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+          },
+          {
+            time: "15:05 - 15:45",
+            icon: "🌊",
+            place: "엔젤로드 (바다 갈라지는 모래길)",
+            area: "도노쇼항 인근 · 1/31 간조 09:54~15:54",
+            tag: "시간 엄수!",
+            coord: [34.477091, 134.188429],
+            transport: "도노쇼항에서 차 약 7분 (2.5km)",
+            memo: "2027년 1월 공식 간조표 기준 1/31(일)은 09:54~15:54에 모래길이 열려요! 사라지기 전 15:40 전에는 건너고 ‘약속의 언덕’ 전망대 종을 쳐 보세요. 이후 렌터카 반납하고 17:30 or 18:40 일반 페리로 다카마쓰 복귀(막차 20:10 / 고속선 막차 17:50 / ※ 평일 19:30은 일반인 탑승 불가).",
+            mapUrl: "https://maps.google.com/?cid=3737610553184265746&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            linkUrl: "https://www.shikokuferry.com/angel",
+            linkLabel: "공식 엔젤로드 간조표"
+          }
+        ]
+      },
+      {
+        label: "DAY 4 (2/1 월)",
+        title: "DAY 4 (2/1 월) · 여유 체크아웃 & 귀국",
+        color: "#6366f1",
+        nodes: [
+          {
+            time: "07:30 - 08:45",
+            icon: "🧳",
+            place: "fav TAKAMATSU 체크아웃",
+            area: "가와라마치역 2번 승강장 이동",
+            tag: "아침 간편식",
+            coord: [34.339395, 134.056024],
+            transport: "숙소에서 가와라마치 2번 승강장까지 도보 약 5분",
+            memo: "전날 편의점에서 아침 빵·주먹밥을 사두면 여유로워요. 가와라마치 출발 버스는 08:56 / 08:59 편을 꼭 타세요! (09:32/09:35 편은 가와라마치 무정차, 09:54 편은 10:26 공항 도착이라 국제선 마감 촉박!)",
+            mapUrl: "https://maps.google.com/?cid=13094491402909685698&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+          },
+          {
+            time: "08:56 or 08:59",
+            icon: "🚌",
+            place: "가와라마치역 2번 승강장 → 공항 리무진",
+            area: "고토덴 리무진버스",
+            tag: "약 30분 · 4인 3,000엔",
+            coord: [34.338961, 134.052558],
+            transport: "08:56→09:28 또는 08:59→09:31 다카마쓰 공항 도착",
+            memo: "중간 정류장이라 만석 시 다음 차가 올 수 있으니 10분 일찍 정류장에 도착해 줄을 서세요! (교통 IC카드 또는 1,000엔권/동전 준비)",
+            mapUrl: "https://maps.google.com/?cid=6142489559614069120&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA",
+            linkUrl: "https://www.kotoden.co.jp/publichtm/bus/limousine/index-en.html",
+            linkLabel: "리무진 공식 시간표"
+          },
+          {
+            time: "09:30 - 11:40",
+            icon: "🛫",
+            place: "다카마쓰 공항 수속 & 11:40 출국",
+            area: "13:20 인천 T2 도착",
+            tag: "에어서울 귀국",
+            coord: [34.214895, 134.014718],
+            transport: "11:40 다카마쓰 출발 → 13:20 인천공항 제2여객터미널 도착 (1시간 40분)",
+            memo: "출국 심사 후 공항 매장에서 우동 선물세트·야돈 굿즈 등 마지막 기념품 쇼핑! 인천 T2 도착 후 예약주차장/발렛 차량 수령해 귀가하세요.",
+            mapUrl: "https://maps.google.com/?cid=14859179371882281863&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA"
+          }
+        ]
+      }
+    ];
+
+    let currentDay = 0;
+    let day2Variant = 'A';
+    let currentStep = 0;
+    let map = null;
+    let markers = [];
+    let routeLine = null;
+
+    function getActiveDayData() {
+      const d = scheduleData[currentDay];
+      if (d.variants) return d.variants[day2Variant];
+      return d;
+    }
+
+    function initMap() {
+      map = L.map('map', { zoomControl: true, scrollWheelZoom: false }).setView([34.339, 134.053], 13);
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        maxZoom: 19
+      }).addTo(map);
+    }
+
+    function renderMap() {
+      const dayObj = getActiveDayData();
+      markers.forEach(m => map.removeLayer(m));
+      markers = [];
+      if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+
+      const latlngs = dayObj.nodes.map(n => n.coord);
+      routeLine = L.polyline(latlngs, {
+        color: dayObj.color,
+        weight: 3.5,
+        opacity: 0.78,
+        dashArray: currentDay === 2 ? '7, 7' : null
+      }).addTo(map);
+
+      dayObj.nodes.forEach((node, idx) => {
+        const isActive = idx === currentStep;
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="num-pin ${isActive ? 'active' : ''}" style="background:${dayObj.color}">${idx + 1}</div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15],
+          popupAnchor: [0, -14]
+        });
+        const m = L.marker(node.coord, { icon, zIndexOffset: isActive ? 500 : 100 }).addTo(map);
+        m.bindPopup(`
+          <div style="min-width:170px;">
+            <div style="font-weight:800;font-size:12.5px;color:#0f172a;margin-bottom:2px;">${idx + 1}. ${node.icon} ${node.place}</div>
+            <div style="font-size:11px;color:#475569;margin-bottom:5px;">⏰ ${node.time} · ${node.area}</div>
+            <a href="${node.mapUrl}" target="_blank" style="display:inline-block;background:${dayObj.color};color:#fff;font-size:10.5px;font-weight:700;padding:4px 8px;border-radius:7px;text-decoration:none;">구글 지도 열기 →</a>
+          </div>
+        `);
+        m.on('click', () => {
+          currentStep = idx;
+          renderDetailAndList();
+          renderMapPinsActiveState();
+        });
+        markers.push(m);
+      });
+
+      document.getElementById('map-label').innerText = `${scheduleData[currentDay].label}${currentDay === 1 ? ' (' + day2Variant + '안)' : ''} 동선 지도`;
+      fitCurrentBounds();
+      if (markers[currentStep]) markers[currentStep].openPopup();
+    }
+
+    function renderMapPinsActiveState() {
+      const dayObj = getActiveDayData();
+      markers.forEach((m, idx) => {
+        const isActive = idx === currentStep;
+        const icon = L.divIcon({
+          className: '',
+          html: `<div class="num-pin ${isActive ? 'active' : ''}" style="background:${dayObj.color}">${idx + 1}</div>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15],
+          popupAnchor: [0, -14]
+        });
+        m.setIcon(icon);
+        m.setZIndexOffset(isActive ? 500 : 100);
+      });
+    }
+
+    function fitCurrentBounds() {
+      const dayObj = getActiveDayData();
+      const bounds = L.latLngBounds(dayObj.nodes.map(n => n.coord));
+      map.fitBounds(bounds, { padding: [36, 36], maxZoom: 15 });
+    }
+
+    function selectDay(dayIdx) {
+      currentDay = dayIdx;
+      currentStep = 0;
+      for (let i = 0; i < 4; i++) {
+        const tab = document.getElementById(`tab-${i}`);
+        tab.className = i === dayIdx
+          ? "py-2 px-1 rounded-xl text-[11px] font-bold transition-all tab-active"
+          : "py-2 px-1 rounded-xl text-[11px] font-bold transition-all text-slate-600 hover:bg-slate-100";
+      }
+      document.getElementById('day2-toggle').classList.toggle('hidden', dayIdx !== 1);
+      renderDetailAndList();
+      renderMap();
+    }
+
+    function selectDay2Variant(v) {
+      day2Variant = v;
+      currentStep = 0;
+      document.getElementById('var-A').className = v === 'A'
+        ? "flex-1 py-2 px-2 rounded-xl text-[11px] font-bold transition-all bg-teal-600 text-white"
+        : "flex-1 py-2 px-2 rounded-xl text-[11px] font-bold transition-all text-slate-600 hover:bg-slate-100";
+      document.getElementById('var-B').className = v === 'B'
+        ? "flex-1 py-2 px-2 rounded-xl text-[11px] font-bold transition-all bg-teal-600 text-white"
+        : "flex-1 py-2 px-2 rounded-xl text-[11px] font-bold transition-all text-slate-600 hover:bg-slate-100";
+      renderDetailAndList();
+      renderMap();
+    }
+
+    function selectStep(stepIdx) {
+      currentStep = stepIdx;
+      renderDetailAndList();
+      renderMapPinsActiveState();
+      const node = getActiveDayData().nodes[stepIdx];
+      map.panTo(node.coord, { animate: true, duration: 0.35 });
+      if (markers[stepIdx]) markers[stepIdx].openPopup();
+    }
+
+    function renderDetailAndList() {
+      const dayObj = getActiveDayData();
+      const activeNode = dayObj.nodes[currentStep];
+      document.getElementById('day-title').innerText = dayObj.title;
+
+      const detailEl = document.getElementById('detail-card');
+      detailEl.classList.remove('fade-in');
+      void detailEl.offsetWidth;
+      detailEl.classList.add('fade-in');
+      detailEl.innerHTML = `
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full text-white" style="background:${dayObj.color}">${currentStep + 1} · ${activeNode.time}</span>
+          <span class="text-[10.5px] font-bold text-slate-600 bg-slate-100 px-2 py-0.5 rounded-md">#${activeNode.tag}</span>
+        </div>
+        <div class="flex items-start gap-2.5 mb-2.5">
+          <span class="text-2xl leading-none mt-0.5">${activeNode.icon}</span>
+          <div>
+            <h3 class="text-[15px] font-extrabold text-slate-900 leading-snug">${activeNode.place}</h3>
+            <p class="text-[11.5px] text-slate-500 mt-0.5">📍 ${activeNode.area}</p>
+          </div>
+        </div>
+        <div class="bg-slate-50 rounded-xl p-3 space-y-1.5 text-[11.5px] leading-relaxed text-slate-700 mb-3">
+          <p><strong class="text-slate-900">이동</strong> · ${activeNode.transport}</p>
+          <p><strong class="text-slate-900">팁</strong> · ${activeNode.memo}</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <a href="${activeNode.mapUrl}" target="_blank" class="flex-1 min-w-[120px] text-center bg-slate-900 hover:bg-slate-800 text-white text-[11.5px] font-bold py-2 px-3 rounded-xl transition">
+            🗺️ 구글 지도
+          </a>
+          ${activeNode.altMapUrl ? `<a href="${activeNode.altMapUrl}" target="_blank" class="flex-1 min-w-[120px] text-center bg-pink-50 hover:bg-pink-100 text-pink-700 border border-pink-200 text-[11.5px] font-bold py-2 px-3 rounded-xl transition">🩷 ${activeNode.altMapLabel}</a>` : ''}
+          ${activeNode.linkUrl ? `<a href="${activeNode.linkUrl}" target="_blank" class="flex-1 min-w-[120px] text-center bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-[11.5px] font-bold py-2 px-3 rounded-xl transition">🔗 ${activeNode.linkLabel}</a>` : ''}
+        </div>
+      `;
+
+      const listEl = document.getElementById('timeline-list');
+      listEl.innerHTML = dayObj.nodes.map((node, idx) => `
+        <button onclick="selectStep(${idx})" class="w-full text-left flex items-center gap-3 p-3 rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-slate-100/80 transition-all ${idx === currentStep ? 'step-active' : ''}">
+          <div class="w-7 h-7 rounded-full flex items-center justify-center text-white text-xs font-extrabold shrink-0" style="background:${dayObj.color}">${idx + 1}</div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 mb-0.5">
+              <span class="text-[10.5px] font-bold text-slate-500">${node.time}</span>
+              <span class="text-[9.5px] font-semibold bg-white border border-slate-200 text-slate-600 px-1.5 py-0.2 rounded">${node.tag}</span>
+            </div>
+            <div class="text-[12.5px] font-bold text-slate-800 truncate">${node.icon} ${node.place}</div>
+          </div>
+          <span class="text-slate-300 text-xs">▶</span>
+        </button>
+      `).join('');
+    }
+
+    const checklistItems = [
+      { id: 'c1', text: '에어서울 간소화 발권 → <strong>여권 정보 사전 등록</strong> (홈페이지 또는 공항 체크인 시)' },
+      { id: 'c2', text: '<strong>리쓰린공원 와후네(나룻배)</strong> 1/29(금) 14:00~14:15 사전 예약 (승선 30분 전 결제·발권 필수!)' },
+      { id: 'c3', text: '<strong>쇼도시마 도노쇼항 당일 경차 렌터카</strong> 예약 + <strong>국제운전면허증</strong> 챙기기' },
+      { id: 'c4', text: '<strong>잇카쿠 타카마츠점</strong> 1/29(금) 17:00 오픈 시간 전화 예약(원할 경우)' },
+      { id: 'c5', text: '<strong>숙소 무료취소 마감 1/25</strong> 확인 (1/29 15:00경 온라인 카드 결제 예정)' },
+      { id: 'c6', text: '전 일정 렌트 시에만: <strong>fav TAKAMATSU 주차장</strong> 사전 온라인 예약 (1박 1,210엔)' },
+      { id: 'c7', text: '<strong>가족 4명 여행자보험</strong> 가입 &amp; 인천공항 T2 발렛 대기순번 확인' },
+      { id: 'c8', text: '<strong>교통 IC카드(Suica/ICOCA)</strong> &amp; 현금 소액권(일부 우동집·도미 먹이주기용)' }
+    ];
+
+    function toggleCheck(id) {
+      const saved = JSON.parse(localStorage.getItem('taka_checks') || '{}');
+      saved[id] = !saved[id];
+      localStorage.setItem('taka_checks', JSON.stringify(saved));
+      selectInfoTab('check');
+    }
+
+    function selectInfoTab(tab) {
+      ['check','bus','tide','car','udon'].forEach(k => {
+        const el = document.getElementById(`itab-${k}`);
+        el.className = k === tab
+          ? "py-2 rounded-xl text-[10px] font-bold info-tab-active"
+          : "py-2 rounded-xl text-[10px] font-bold text-slate-600 hover:bg-white/60";
+      });
+      const box = document.getElementById('info-content');
+      if (tab === 'check') {
+        const saved = JSON.parse(localStorage.getItem('taka_checks') || '{}');
+        box.innerHTML = `
+          <h3 class="font-extrabold text-slate-900 mb-2.5">출발 전 체크리스트 <span class="font-normal text-[10px] text-slate-400">(누르면 브라우저에 저장)</span></h3>
+          <div class="space-y-2">
+            ${checklistItems.map(it => `
+              <label class="flex items-start gap-2.5 p-2 rounded-xl bg-slate-50 cursor-pointer ${saved[it.id] ? 'check-done' : ''}">
+                <input type="checkbox" class="mt-0.5 accent-teal-600" ${saved[it.id] ? 'checked' : ''} onchange="toggleCheck('${it.id}')">
+                <span class="label">${it.text}</span>
+              </label>
+            `).join('')}
+          </div>`;
+      } else if (tab === 'bus') {
+        box.innerHTML = `
+          <h3 class="font-extrabold text-slate-900 mb-2">공항 리무진버스 (2027.01.05~02.28 공식)</h3>
+          <p class="text-[11px] text-slate-500 mb-2">가와라마치 기준 성인 1,000엔 · 어린이 500엔 (4인 편도 3,000엔) / Suica·ICOCA 가능</p>
+          <div class="scroll-x mb-3">
+            <table class="w-full text-[11px] border-collapse">
+              <tr class="bg-slate-100"><th class="p-1.5 text-left">구간</th><th class="p-1.5 text-left">시각</th><th class="p-1.5 text-left">비고</th></tr>
+              <tr class="border-b border-slate-100"><td class="p-1.5 font-bold">입국 1/29</td><td class="p-1.5">공항 11:30 → 가와라마치 12:02</td><td class="p-1.5">2번 승강장 (리쓰린앞 11:54)</td></tr>
+              <tr class="border-b border-slate-100"><td class="p-1.5 font-bold text-teal-700">귀국 2/1</td><td class="p-1.5 font-bold text-teal-700">가와라마치 08:56/08:59 → 공항 09:28/09:31</td><td class="p-1.5">2번 승강장 ⭐ 추천</td></tr>
+              <tr><td class="p-1.5 text-slate-400">주의 편</td><td class="p-1.5 text-slate-400">09:32/09:35(무정차) · 09:54(10:26착)</td><td class="p-1.5 text-slate-400">국제선 마감 촉박</td></tr>
+            </table>
+          </div>
+          <h3 class="font-extrabold text-slate-900 mb-1.5">쇼도시마 페리 &amp; 고속선 (다카마쓰↔도노쇼)</h3>
+          <div class="scroll-x mb-2">
+            <table class="w-full text-[11px] border-collapse">
+              <tr class="bg-slate-100"><th class="p-1.5 text-left">구분</th><th class="p-1.5">소요</th><th class="p-1.5">성인 왕복</th><th class="p-1.5">초등 왕복</th><th class="p-1.5">도노쇼 막차</th></tr>
+              <tr class="border-b border-slate-100"><td class="p-1.5 font-bold">일반 페리</td><td class="p-1.5 text-center">60분</td><td class="p-1.5 text-center">1,330엔</td><td class="p-1.5 text-center">670엔</td><td class="p-1.5 text-center">20:10</td></tr>
+              <tr><td class="p-1.5 font-bold">고속선</td><td class="p-1.5 text-center">35분</td><td class="p-1.5 text-center">2,660엔</td><td class="p-1.5 text-center">1,340엔</td><td class="p-1.5 text-center">17:50</td></tr>
+            </table>
+          </div>
+          <p class="text-[10.5px] text-slate-500">• 고토덴 가와라마치→고토덴고토히라: 직통 58분, 성인 780엔 (09:34 / 10:04 / 10:34)<br>• 쇼도시마 페리 평일 19:30은 위험물 차량 전용으로 일반 승객 탑승 불가, 일요일 복귀 시 17:30·18:40·20:10 확인!</p>
+        `;
+      } else if (tab === 'tide') {
+        box.innerHTML = `
+          <h3 class="font-extrabold text-slate-900 mb-1.5">엔젤로드 모래길 열리는 예상 시간 (2027년 1월)</h3>
+          <p class="text-[11px] text-slate-500 mb-2.5">쇼도시마 페리 공식 간조표 기준 (날씨·조위에 따라 오차 가능)</p>
+          <div class="scroll-x mb-2.5">
+            <table class="w-full text-[11px] border-collapse">
+              <tr class="bg-slate-100"><th class="p-2 text-left">날짜</th><th class="p-2 text-left">낮 시간대</th><th class="p-2 text-left">밤 시간대</th></tr>
+              <tr class="border-b border-slate-100"><td class="p-2">1/29 (금)</td><td class="p-2">06:59 ~ 12:59</td><td class="p-2 text-slate-400">19:44 ~ 01:44</td></tr>
+              <tr class="border-b border-slate-100"><td class="p-2">1/30 (토)</td><td class="p-2">08:07 ~ 14:07</td><td class="p-2 text-slate-400">20:39 ~ 02:39</td></tr>
+              <tr class="bg-blue-50 font-bold text-blue-900"><td class="p-2">1/31 (일) ⭐</td><td class="p-2">09:54 ~ 15:54</td><td class="p-2 font-normal text-blue-700">--:--</td></tr>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-600">• <strong>1/31(일)</strong>이 낮 시간 내내 여유로워서 올리브공원·마루킨 간장 체험 후 오후 3시대에 들르기 딱 좋아요!</p>
+          <a href="https://www.shikokuferry.com/angel" target="_blank" class="inline-block mt-2.5 text-teal-700 font-bold underline">쇼도시마 페리 공식 간조표 →</a>
+        `;
+      } else if (tab === 'car') {
+        box.innerHTML = `
+          <h3 class="font-extrabold text-slate-900 mb-2">렌터카 vs 대중교통 비교 (성인2·초5·초2)</h3>
+          <div class="scroll-x mb-2.5">
+            <table class="w-full text-[11px] border-collapse">
+              <tr class="bg-slate-100"><th class="p-1.5 text-left">방식</th><th class="p-1.5 text-left">핵심 장단점</th></tr>
+              <tr class="border-b border-slate-100"><td class="p-1.5 font-bold whitespace-nowrap">전 일정 대중교통</td><td class="p-1.5">시내·공항 편함, 주차 걱정 없음. 단, 1월 쇼도시마 버스 환승 대기 길어 아이들 지침.</td></tr>
+              <tr class="bg-teal-50 border-b border-teal-100"><td class="p-1.5 font-bold text-teal-900 whitespace-nowrap">쇼도시마만 렌트 ⭐</td><td class="p-1.5 text-teal-900">시내는 가와라마치역 도보/전철 + <strong>페리 4인 왕복 4,000엔</strong> + 도노쇼항 당일 경차 렌트! 선적·주차비 없음.</td></tr>
+              <tr><td class="p-1.5 font-bold whitespace-nowrap">전 일정 본토 렌트</td><td class="p-1.5">근교 우동 투어 편함. 단, <strong>페리 차량 선적 왕복 9,560엔~</strong>(4m 미만, 동승자 별도) + 숙소 주차 <strong>3박 3,630엔</strong>(사전 예약 필수).</td></tr>
+            </table>
+          </div>
+          <p class="text-[11px] text-slate-600">• fav TAKAMATSU 주차장은 1박 1,210엔(14:30~익일 10:30), <strong>인터넷 사전 예약제</strong>예요: <a href="https://reserva.be/favtakamatsu" target="_blank" class="text-teal-700 font-bold underline">RESERVA 예약</a></p>
+        `;
+      } else if (tab === 'udon') {
+        box.innerHTML = `
+          <h3 class="font-extrabold text-slate-900 mb-1.5">우동 만들기 체험, 꼭 해야 할까요?</h3>
+          <div class="bg-slate-50 rounded-xl p-3 mb-3 text-[11.5px]">
+            <p class="font-bold text-slate-900 mb-1">결론: 필수가 아니에요!</p>
+            <p>나카노 우동학교 다카마쓰교(1인 1,760엔, 약 90분)는 반죽을 봉지에 넣어 음악에 맞춰 밟고 밀어 썰어 삶아 먹는 코스예요. 최근 후기를 보면 <strong>단체·외국인 위주라 진행이 빠르고 아이용 발판·앞치마가 없다</strong>는 혹평이 꽤 있고 강사 복불복이 커요. 대신 <strong>로컬 우동집 투어 + 마루킨 무료 모로미 짜기 체험 + 리쓰린공원 와후네</strong> 조합을 추천해요!</p>
+          </div>
+          <h3 class="font-extrabold text-slate-900 mb-1.5">시내 추천 우동집 (영업·휴무)</h3>
+          <div class="scroll-x">
+            <table class="w-full text-[11px] border-collapse">
+              <tr class="bg-slate-100"><th class="p-1.5 text-left">가게</th><th class="p-1.5 text-left">영업 / 휴무</th><th class="p-1.5 text-left">포인트</th></tr>
+              <tr class="border-b border-slate-100"><td class="p-1.5 font-bold">우에하라야 본점</td><td class="p-1.5">09:30~14:30 / 일</td><td class="p-1.5">리쓰린 앞 · 멸치 육수</td></tr>
+              <tr class="border-b border-slate-100"><td class="p-1.5 font-bold">사누키멘교 효고마치</td><td class="p-1.5">10:30~20:30 / 무휴</td><td class="p-1.5">야돈 유부(+250엔) · 현금만</td></tr>
+              <tr class="border-b border-slate-100"><td class="p-1.5 font-bold">와타야 다카마쓰점</td><td class="p-1.5">08:30~14:00 / 일·공</td><td class="p-1.5">가와라마치 5분 · 현금만</td></tr>
+              <tr class="border-b border-slate-100"><td class="p-1.5 font-bold">우동보 본점</td><td class="p-1.5">점심 + 금~일 17~19:30 / 화·수</td><td class="p-1.5">고기 붓카케 · 저녁 가능</td></tr>
+              <tr><td class="p-1.5 font-bold">메리켄야 역앞점</td><td class="p-1.5">07:00~20:00 / 무휴</td><td class="p-1.5">아침·저녁 무난 · 현금/PayPay</td></tr>
+            </table>
+          </div>
+        `;
+      }
+    }
+
+    initMap();
+    selectDay(0);
+    selectInfoTab('check');
+  </script>
+</body>
+</html>
